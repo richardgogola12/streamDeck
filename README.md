@@ -39,12 +39,14 @@ Vlastný „Stream Deck“: **Android telefón/tablet** slúži ako panel tlači
 * Akcie: klávesová skratka, textové makro, spustenie aplikácie, URL, médiá, hlasitosť, systém (zamknúť, uspať, vypnúť, screenshot…), okná, schránka, cmd príkaz, pauza
 * Úprava priamo na mriežke (ťuk = upraviť, podržanie = presun), duplikovanie profilov
 * Viac PC – automatické vyhľadanie v sieti, výber cieľového PC pre tlačidlo, test spojenia
+* **Režim zobrazenia**: len tlačidlá cez celú obrazovku (skryté lišty, tlačidlá vyplnia celý displej alebo čo najväčšie štvorce), tlačidlo Späť aplikáciu nezatvorí, voliteľne pripnutie obrazovky. Ukončenie: 5× ťuknúť do pravého horného rohu a potvrdiť.
 * Synchronizácia s databázou (offline cache), autoupdate z GitHub Releases
 
 **Windows**
 * Prihlásenie / registrácia, beh v systémovej lište, autoštart so systémom
 * UDP server s overovaním podpisu (HMAC-SHA256), ochranou proti replay, ACK a deduplikáciou
 * **Logy** v priečinku `log` vedľa .exe, pre každý deň vlastný priečinok: `log/2026-12-03/streamdeck.log`, `commands.log`, `errors.log`
+* **Zápis prijatých príkazov do vlastného súboru** (Nastavenia alebo menu v lište → „Zapisovať príkazy do súboru“, dá sa vypnúť). Riadok: `čas<TAB>IP<TAB>zariadenie<TAB>tlačidlo<TAB>akcie`, voliteľne len posledný príkaz (súbor sa prepisuje)
 * Autoupdate (stiahne novú .exe a sám sa nahradí)
 
 ## Rýchly štart

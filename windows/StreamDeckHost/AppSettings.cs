@@ -21,6 +21,11 @@ public class AppSettings
     public bool StartMinimized { get; set; } = true;
     public bool AllowShellCommands { get; set; } = true;
     public bool SendCommandLogToApi { get; set; } = true;
+    /// <summary>Zapisovať prijaté príkazy do súboru, ktorý si používateľ vybral.</summary>
+    public bool CommandFileEnabled { get; set; }
+    public string? CommandFilePath { get; set; }
+    /// <summary>true = súbor obsahuje len posledný príkaz (prepisuje sa), false = pridáva riadky.</summary>
+    public bool CommandFileOverwrite { get; set; }
     public string DeviceUid { get; set; } = "";
     public string DeviceName { get; set; } = Environment.MachineName;
     public string? Username { get; set; }

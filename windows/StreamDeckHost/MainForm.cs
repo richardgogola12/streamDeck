@@ -12,6 +12,35 @@ public class MainForm : Form
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 2000 };
     private readonly bool _startHidden;
     private readonly Updater _updater;
+    private ToolStripMenuItem _fileItem = null!;
+
+    private void SetCommandFile(bool on)
+    {
+        if (on && string.IsNullOrWhiteSpace(_s.CommandFilePath))
+        {
+            var path = PickCommandFile(null);
+            if (path == null) { _fileItem.Checked = false; return; }
+            _s.CommandFilePath = path;
+        }
+        _s.CommandFileEnabled = on;
+        _fileItem.Checked = on;
+        _s.Save();
+        Log.Info(on ? $"Zápis príkazov do súboru zapnutý: {_s.CommandFilePath}" : "Zápis príkazov do súboru vypnutý");
+        RefreshState();
+    }
+
+    private string? PickCommandFile(string? current)
+    {
+        using var dlg = new SaveFileDialog
+        {
+            Title = "Súbor pre prijaté príkazy",
+            Filter = "Textový súbor (*.txt)|*.txt|CSV / TSV (*.csv;*.tsv)|*.csv;*.tsv|Log (*.log)|*.log|Všetky súbory|*.*",
+            FileName = string.IsNullOrWhiteSpace(current) ? "streamdeck-prikazy.txt" : Path.GetFileName(current),
+            InitialDirectory = string.IsNullOrWhiteSpace(current) ? AppContext.BaseDirectory : Path.GetDirectoryName(current),
+            OverwritePrompt = false,
+        };
+        return dlg.ShowDialog(this) == DialogResult.OK ? dlg.FileName : null;
+    }
 
     public MainForm(AppSettings s, bool startHidden)
     {
@@ -45,6 +74,9 @@ public class MainForm : Form
         menu.Items.Add("Otvoriť", null, (_, _) => ShowMain());
         menu.Items.Add("Priečinok logov", null, (_, _) => System.Diagnostics.Process.Start("explorer.exe", Log.TodayDir));
         menu.Items.Add("Skontrolovať aktualizácie", null, async (_, _) => await CheckUpdates(true));
+        _fileItem = new ToolStripMenuItem("Zapisovať príkazy do súboru") { CheckOnClick = true, Checked = _s.CommandFileEnabled };
+        _fileItem.Click += (_, _) => SetCommandFile(_fileItem.Checked);
+        menu.Items.Add(_fileItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Ukončiť", null, (_, _) => { _tray!.Visible = false; Application.Exit(); });
         _tray = new NotifyIcon { Icon = Program.AppIcon, Text = "StreamDeck Host", Visible = true, ContextMenuStrip = menu };
@@ -122,7 +154,7 @@ public class MainForm : Form
         var last = _host?.LastClientAt is { } t ? $"{t:HH:mm:ss} z {_host.LastClientIp}" : "zatiaľ nič";
         _info.Text = $"Používateľ: {_s.Username}    PC: {_s.DeviceName}\n" +
                      $"IP: {string.Join(", ", UdpHost.LocalIps())}    UDP port: {_s.UdpPort}    Discovery: {_s.DiscoveryPort}\n" +
-                     $"Posledný príkaz: {last}";
+                     $"Posledný príkaz: {last}    Zápis do súboru: {(_s.CommandFileEnabled ? _s.CommandFilePath : "vypnutý")}";
     }
 
     private void ShowMain()
@@ -187,7 +219,7 @@ public class MainForm : Form
         using var f = new Form
         {
             Text = "Nastavenia", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(420, 400), Font = Font,
+            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(440, 560), Font = Font,
         };
         var p = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(16), WrapContents = false };
         var name = new TextBox { Text = _s.DeviceName, Width = 360 };
@@ -198,13 +230,21 @@ public class MainForm : Form
         var upd = new CheckBox { Text = "Automaticky kontrolovať aktualizácie", Checked = _s.CheckUpdates, AutoSize = true };
         var shell = new CheckBox { Text = "Povoliť shell príkazy (cmd)", Checked = _s.AllowShellCommands, AutoSize = true };
         var hist = new CheckBox { Text = "Ukladať históriu príkazov do databázy", Checked = _s.SendCommandLogToApi, AutoSize = true };
+        var cmdFile = new CheckBox { Text = "Zapisovať prijaté príkazy do súboru", Checked = _s.CommandFileEnabled, AutoSize = true, Margin = new Padding(0, 12, 0, 0) };
+        var cmdPath = new TextBox { Text = _s.CommandFilePath ?? "", Width = 300 };
+        var cmdBrowse = new Button { Text = "Vybrať…", AutoSize = true };
+        cmdBrowse.Click += (_, _) => { var p2 = PickCommandFile(cmdPath.Text); if (p2 != null) { cmdPath.Text = p2; cmdFile.Checked = true; } };
+        var cmdRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+        cmdRow.Controls.Add(cmdPath);
+        cmdRow.Controls.Add(cmdBrowse);
+        var cmdOverwrite = new CheckBox { Text = "Len posledný príkaz (súbor sa prepíše)", Checked = _s.CommandFileOverwrite, AutoSize = true };
         var ok = new Button { Text = "Uložiť", Width = 120, Height = 32, DialogResult = DialogResult.OK };
         p.Controls.AddRange(new Control[]
         {
             new Label { Text = "Názov PC (zobrazí sa v Androide)", AutoSize = true }, name,
             new Label { Text = "Adresa API", AutoSize = true }, api,
             new Label { Text = "UDP port príkazov", AutoSize = true }, port,
-            auto, min, upd, shell, hist, ok,
+            auto, min, upd, shell, hist, cmdFile, cmdRow, cmdOverwrite, ok,
         });
         f.Controls.Add(p);
         f.AcceptButton = ok;
@@ -219,6 +259,10 @@ public class MainForm : Form
         _s.CheckUpdates = upd.Checked;
         _s.AllowShellCommands = shell.Checked;
         _s.SendCommandLogToApi = hist.Checked;
+        _s.CommandFilePath = cmdPath.Text.Trim().Length > 0 ? cmdPath.Text.Trim() : null;
+        _s.CommandFileEnabled = cmdFile.Checked && _s.CommandFilePath != null;
+        _s.CommandFileOverwrite = cmdOverwrite.Checked;
+        _fileItem.Checked = _s.CommandFileEnabled;
         _s.Save();
         _s.ApplyAutostart();
         Log.Info("Nastavenia uložené");

@@ -41,6 +41,21 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("keep_screen_on", true)
         set(v) = sp.edit().putBoolean("keep_screen_on", v).apply()
 
+    /** Režim zobrazenia: celá obrazovka, len tlačidlá. Pamätá sa aj po reštarte. */
+    var displayMode: Boolean
+        get() = sp.getBoolean("display_mode", false)
+        set(v) = sp.edit().putBoolean("display_mode", v).apply()
+
+    /** Pripnúť obrazovku (screen pinning) v režime zobrazenia – aplikácia sa nedá jednoducho zavrieť. */
+    var pinScreen: Boolean
+        get() = sp.getBoolean("pin_screen", false)
+        set(v) = sp.edit().putBoolean("pin_screen", v).apply()
+
+    /** Tlačidlá v režime zobrazenia vyplnia celú plochu (nemusia byť štvorcové). */
+    var displayFill: Boolean
+        get() = sp.getBoolean("display_fill", true)
+        set(v) = sp.edit().putBoolean("display_fill", v).apply()
+
     var activeProfileUid: String?
         get() = sp.getString("active_profile", null)
         set(v) = sp.edit().putString("active_profile", v).apply()

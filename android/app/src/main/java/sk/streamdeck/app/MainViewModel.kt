@@ -60,6 +60,9 @@ data class UiState(
     val updateProgress: Int? = null,
     val bioEnabled: Boolean = false,
     val theme: String = "system",
+    val displayMode: Boolean = false,
+    val pinScreen: Boolean = false,
+    val displayFill: Boolean = true,
     val dynamicColor: Boolean = true,
 ) {
     val activeProfile: DeckProfile? get() = profiles.firstOrNull { it.uid == activeProfileUid } ?: profiles.firstOrNull()
@@ -77,7 +80,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val udp = DeckUdp(app, prefs.deviceUid)
     val updater = AppUpdater(app, api)
 
-    private val _state = MutableStateFlow(UiState(theme = prefs.theme, dynamicColor = prefs.dynamicColor, bioEnabled = prefs.bioTokenEnc != null))
+    private val _state = MutableStateFlow(UiState(
+        theme = prefs.theme, dynamicColor = prefs.dynamicColor, bioEnabled = prefs.bioTokenEnc != null,
+        displayMode = prefs.displayMode, pinScreen = prefs.pinScreen, displayFill = prefs.displayFill,
+    ))
     val state: StateFlow<UiState> = _state.asStateFlow()
     private var syncJob: Job? = null
 
@@ -182,7 +188,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun logoutLocal() {
         prefs.clearSession()
-        _state.update { UiState(sessionChecked = true, theme = it.theme, dynamicColor = it.dynamicColor, bioEnabled = prefs.bioTokenEnc != null) }
+        prefs.displayMode = false
+        _state.update { UiState(sessionChecked = true, theme = it.theme, dynamicColor = it.dynamicColor, bioEnabled = prefs.bioTokenEnc != null,
+            pinScreen = it.pinScreen, displayFill = it.displayFill) }
     }
 
     // ---------------------------------------------------------------- profiles
@@ -520,6 +528,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun pushSettings() = viewModelScope.launch {
         runCatching { api.saveSettings(mapOf("android.theme" to prefs.theme)) }
     }
+
+    fun setDisplayMode(on: Boolean) {
+        prefs.displayMode = on
+        _state.update { it.copy(displayMode = on, editMode = false) }
+    }
+
+    fun setPinScreen(on: Boolean) { prefs.pinScreen = on; _state.update { it.copy(pinScreen = on) } }
+    fun setDisplayFill(on: Boolean) { prefs.displayFill = on; _state.update { it.copy(displayFill = on) } }
 
     fun setApiUrl(url: String) { prefs.apiBaseUrl = url }
 
