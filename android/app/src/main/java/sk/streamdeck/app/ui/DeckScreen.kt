@@ -96,6 +96,7 @@ fun DeckScreen(
                 actions = {
                     HostChip(state, onHosts)
                     if (state.syncing) CircularProgressIndicator(Modifier.size(18.dp).padding(end = 4.dp), strokeWidth = 2.dp)
+                    if (!state.editMode) IconButton(onClick = { vm.setDisplayMode(true) }) { Icon(Icons.Filled.Fullscreen, "Režim zobrazenia") }
                     IconButton(onClick = vm::toggleEdit) {
                         Icon(if (state.editMode) Icons.Filled.Done else Icons.Filled.Edit, if (state.editMode) "Hotovo" else "Upraviť")
                     }

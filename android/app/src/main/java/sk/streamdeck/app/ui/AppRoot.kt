@@ -42,6 +42,7 @@ fun AppRoot(vm: MainViewModel, state: UiState, activity: FragmentActivity) {
         when {
             !state.sessionChecked -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             state.user == null -> LoginScreen(vm, state, activity)
+            state.displayMode -> DisplayModeScreen(vm, state)
             else -> MainArea(vm, state, activity)
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
@@ -113,6 +114,16 @@ fun SettingsScreen(vm: MainViewModel, state: UiState, activity: FragmentActivity
             SwitchRow("Farby podľa tapety (Material You)", state.dynamicColor) { vm.setDynamicColor(it) }
             SwitchRow("Vibrácia pri stlačení", haptics) { haptics = it; vm.prefs.haptics = it }
             SwitchRow("Nevypínať obrazovku", keepOn) { keepOn = it; vm.prefs.keepScreenOn = it }
+
+            Header("Režim zobrazenia")
+            ListItem(
+                headlineContent = { Text("Spustiť režim zobrazenia") },
+                supportingContent = { Text("Len tlačidlá cez celú obrazovku. Ukončenie: 5× ťuknúť do pravého horného rohu.") },
+                leadingContent = { Icon(Icons.Filled.Fullscreen, null) },
+                modifier = Modifier.clickableItem { vm.setDisplayMode(true); onBack() },
+            )
+            SwitchRow("Tlačidlá vyplnia celú plochu (nie štvorce)", state.displayFill) { vm.setDisplayFill(it) }
+            SwitchRow("Pripnúť obrazovku (aplikácia sa nedá zavrieť ani prepnúť)", state.pinScreen) { vm.setPinScreen(it) }
 
             Header("Zabezpečenie")
             if (bioAvailable) {

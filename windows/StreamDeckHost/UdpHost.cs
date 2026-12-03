@@ -171,6 +171,7 @@ public sealed class UdpHost : IDisposable
                 await client.SendAsync(bytes, bytes.Length, from);
                 var desc = $"EXEC od {from.Address} ({p.Dev}) tlačidlo '{body.ButtonLabel ?? body.ButtonId}' – {body.Actions.Count} akcií";
                 Log.Command(desc);
+                CommandFile.Write(_s, from.Address.ToString(), p.Dev, body);
                 OnCommand?.Invoke(desc);
                 await _queue.Writer.WriteAsync((p, body, from));
                 break;
