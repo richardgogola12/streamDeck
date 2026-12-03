@@ -1,0 +1,9 @@
+Options -Indexes
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?r=$1 [QSA,L]
+
+<FilesMatch "^(config\.php|config\.example\.php|lib\.php|schema\.sql)$">
+    Require all denied
+</FilesMatch>
