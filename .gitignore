@@ -1,0 +1,25 @@
+# Secrets - NEVER commit
+api/config.php
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Android / Gradle
+.gradle/
+build/
+android/app/build/
+android/.idea/
+*.iml
+captures/
+
+# .NET
+windows/**/bin/
+windows/**/obj/
+*.user
+.vs/
+
+# Misc
+.DS_Store
+Thumbs.db
+log/
