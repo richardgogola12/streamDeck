@@ -4,14 +4,14 @@
 
 Požiadavky: PHP 8.0+ s `pdo_mysql`, MySQL 5.7+/MariaDB 10.3+, HTTPS.
 
-1. Nahraj obsah priečinka `api/` na webhosting, napr. do `public_html/api/`.
+1. Nahraj obsah priečinka `api/` na webhosting do priečinka `streamdeck/` (adresa API: `http://rgogola-wms.eu/streamdeck/index.php`).
 2. Na serveri skopíruj `config.example.php` → `config.php` a vyplň prístup k DB
    (host, názov DB, používateľ, heslo) a náhodný `install_key`.
    **`config.php` nikdy nedávaj do gitu** – je v `.gitignore`.
 3. Vytvor tabuľky jedným z dvoch spôsobov:
-   * otvor `https://tvoja-domena/api/install.php?key=TVOJ_INSTALL_KEY` (potom `install.php` zmaž), alebo
+   * otvor `http://rgogola-wms.eu/streamdeck/install.php?key=TVOJ_INSTALL_KEY` (potom `install.php` zmaž), alebo
    * v phpMyAdmin importuj `api/schema.sql`.
-4. Over: `https://tvoja-domena/api/index.php?r=health` → `{"ok":true,...}`.
+4. Over: `http://rgogola-wms.eu/streamdeck/index.php?r=health` → `{"ok":true,...}`.
 
 > Ak MySQL beží na inom serveri ako PHP, databáza musí povoliť vzdialené pripojenie z IP webhostingu.
 

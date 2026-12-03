@@ -12,7 +12,7 @@ val vName: String = (project.findProperty("versionName") as String?) ?: "1.0.0"
 val vParts = vName.split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
 val vCode = vParts[0] * 1_000_000 + vParts[1] * 1_000 + vParts[2]
 val apiBaseUrl: String = (project.findProperty("apiBaseUrl") as String?)
-    ?: System.getenv("API_BASE_URL") ?: "https://YOUR-DOMAIN/api/index.php"
+    ?: System.getenv("API_BASE_URL")?.takeIf { it.isNotBlank() } ?: "http://rgogola-wms.eu/streamdeck/index.php"
 
 // Podpisovanie: keystore.properties (lokálne) alebo env premenné z GitHub Secrets
 val ksProps = Properties().apply {

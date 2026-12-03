@@ -29,7 +29,7 @@
 
   <!-- Predvolená adresa API sa dá zadať pri builde: dotnet publish -p:ApiBaseUrl=https://domena.sk/api/index.php -->
   <PropertyGroup>
-    <ApiBaseUrl Condition="'$(ApiBaseUrl)' == ''">https://YOUR-DOMAIN/api/index.php</ApiBaseUrl>
+    <ApiBaseUrl Condition="'$(ApiBaseUrl)' == ''">http://rgogola-wms.eu/streamdeck/index.php</ApiBaseUrl>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="ApiBaseUrl" Value="$(ApiBaseUrl)" />
